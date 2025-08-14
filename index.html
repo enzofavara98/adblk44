@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AJAX JSON Form Demo</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 24px; line-height: 1.5; }
+    .container { max-width: 680px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin: 0 0 16px; }
+    form { border: 1px solid #ccc; border-radius: 8px; padding: 16px; }
+    .row { margin-bottom: 12px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input, textarea, select, button { font: inherit; }
+    input[type="text"], input[type="email"], input[type="password"], textarea { width: 100%; padding: 10px; border: 1px solid #bbb; border-radius: 6px; }
+    button[type="submit"] { padding: 10px 14px; border: 1px solid #0d6efd; background: #0d6efd; color: #fff; border-radius: 6px; cursor: pointer; }
+    button[disabled] { opacity: 0.7; cursor: not-allowed; }
+    .helper { color: #666; font-size: 0.925rem; }
+    .alert { margin-top: 12px; padding: 10px; border-radius: 6px; }
+    .alert-success { background: #e7f6ec; color: #0f5132; border: 1px solid #badbcc; }
+    .alert-error { background: #fde2e1; color: #842029; border: 1px solid #f5c2c7; }
+  </style>
+  <!-- Example CSRF token meta if your backend uses meta tags -->
+  <!-- <meta name="csrf-token" content="YOUR_CSRF_TOKEN_VALUE_HERE"> -->
+</head>
+<body>
+  <div class="container">
+    <h1>AJAX JSON POST Form</h1>
+    <p class="helper">This demo shows how to submit a form as JSON via AJAX using fetch(). Mark any form with <code>data-ajax-json="true"</code> to enable. The request will be sent to the form's <code>action</code> URL with method <code>POST</code> (or the form's <code>method</code> if specified).</p>
+
+    <form id="demoForm" action="/api/demo" method="post" data-ajax-json="true" novalidate>
+      <div class="row">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required placeholder="you@example.com">
+      </div>
+      <div class="row">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required>
+      </div>
+      <div class="row">
+        <label>
+          <input type="checkbox" name="remember" value="true"> Remember me
+        </label>
+      </div>
+      <div class="row">
+        <button type="submit">Sign in</button>
+      </div>
+      <div id="formAlert" role="alert" aria-live="polite"></div>
+    </form>
+
+    <p class="helper">Tip: Set <code>data-success-redirect="/inbox"</code> on the form to redirect after success, or return JSON from the server like <code>{ "redirect": "/inbox" }</code>.</p>
+  </div>
+
+  <script>
+    (function attachAjaxJsonHandlers() {
+      function findCsrfToken(doc) {
+        const metaToken = doc.querySelector('meta[name="csrf-token" i]')?.content
+          || doc.querySelector('meta[name="csrf" i]')?.content
+          || doc.querySelector('meta[name="_csrf" i]')?.content;
+        if (metaToken) return metaToken;
+        const inputToken = doc.querySelector('input[name="__RequestVerificationToken"], input[name="_csrf"], input[name="csrfmiddlewaretoken"], input[name="csrf-token"]');
+        return inputToken ? inputToken.value : undefined;
+      }
+
+      function formDataToJson(form) {
+        const formData = new FormData(form);
+        const json = {};
+        for (const [rawKey, rawValue] of formData.entries()) {
+          const key = rawKey;
+          const value = rawValue;
+          if (Object.prototype.hasOwnProperty.call(json, key)) {
+            if (Array.isArray(json[key])) {
+              json[key].push(value);
+            } else {
+              json[key] = [json[key], value];
+            }
+          } else {
+            json[key] = value;
+          }
+        }
+        return json;
+      }
+
+      async function submitAsJson(event) {
+        const form = event.currentTarget;
+        if (!form || form.getAttribute('data-ajax-json') !== 'true') return;
+        event.preventDefault();
+
+        const actionUrl = form.getAttribute('action') || window.location.href;
+        const method = (form.getAttribute('method') || 'POST').toUpperCase();
+        const controller = new AbortController();
+        const timeoutMs = Number(form.getAttribute('data-timeout-ms') || 15000);
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+        const submitButton = form.querySelector('button[type="submit"], input[type="submit"]');
+        const originalText = submitButton && ('innerText' in submitButton ? submitButton.innerText : submitButton.value);
+        if (submitButton) {
+          submitButton.disabled = true;
+          if ('innerText' in submitButton) submitButton.innerText = 'Submitting…'; else submitButton.value = 'Submitting…';
+          submitButton.setAttribute('aria-busy', 'true');
+        }
+
+        const alertBox = form.querySelector('#formAlert');
+        function showAlert(message, type) {
+          if (!alertBox) return;
+          alertBox.className = 'alert ' + (type === 'error' ? 'alert-error' : 'alert-success');
+          alertBox.textContent = message;
+        }
+
+        const headers = {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json, text/plain, */*',
+          'X-Requested-With': 'XMLHttpRequest'
+        };
+        const csrf = findCsrfToken(document);
+        if (csrf) {
+          headers['X-CSRF-Token'] = csrf;
+          headers['X-CSRF-TOKEN'] = csrf;
+        }
+
+        const payload = formDataToJson(form);
+
+        try {
+          const response = await fetch(actionUrl, {
+            method,
+            headers,
+            body: JSON.stringify(payload),
+            credentials: 'same-origin',
+            signal: controller.signal,
+            redirect: 'follow'
+          });
+          clearTimeout(timeoutId);
+
+          const contentType = response.headers.get('content-type') || '';
+          const isJson = contentType.includes('application/json');
+          const data = isJson ? await response.json().catch(() => ({})) : await response.text();
+
+          if (!response.ok) {
+            const errMsg = (isJson && data && (data.error || data.message)) || response.statusText || 'Request failed';
+            showAlert(errMsg, 'error');
+            return;
+          }
+
+          const redirectFromJson = isJson && data && (data.redirect || data.url || data.location);
+          const redirectAttr = form.getAttribute('data-success-redirect');
+          if (redirectFromJson) {
+            window.location.assign(String(redirectFromJson));
+            return;
+          }
+          if (redirectAttr) {
+            window.location.assign(redirectAttr);
+            return;
+          }
+
+          const okMsg = (isJson && data && (data.message || data.msg)) || 'Submitted successfully';
+          showAlert(okMsg, 'success');
+        } catch (error) {
+          const isAbort = error && (error.name === 'AbortError');
+          showAlert(isAbort ? 'Request timed out' : 'Network error. Please try again.', 'error');
+        } finally {
+          if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.removeAttribute('aria-busy');
+            if (originalText !== undefined) {
+              if ('innerText' in submitButton) submitButton.innerText = originalText; else submitButton.value = originalText;
+            }
+          }
+        }
+      }
+
+      function wireUp(form) {
+        form.addEventListener('submit', submitAsJson);
+      }
+
+      function init() {
+        const forms = document.querySelectorAll('form[data-ajax-json="true"]');
+        forms.forEach(wireUp);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
