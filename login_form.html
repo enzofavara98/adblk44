@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" data-useragent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36" data-platform="Win32" webcrx>
+<head>
+<meta charset="utf-8">
+<title>MailEnable Web Mail</title>
+<style>
+html{height:100%;width:100%;margin:0;padding:0;-ms-overflow-style:none!important}
+body{height:100%;width:100%;margin:0;padding:0;-ms-overflow-style:scrollbar}
+body{font-family:"Segoe UI","Segoe UI Web Regular","Segoe UI Symbol","Helvetica Neue",Arial,"sans-serif";background-color:#fff;font-size:12px;color:#333}
+input,select{font-family:"Segoe UI","Segoe UI Web Regular","Segoe UI Symbol","Helvetica Neue",Arial,"sans-serif";font-size:12px;color:#555;background:#F5F5F5;margin:0;box-sizing:border-box;-moz-box-sizing:border-box;-webkit-box-sizing:border-box;box-shadow:0px 1px 1px rgba(255,255,255,0.7);-webkit-box-shadow:0 1px 1px rgba(255,255,255,0.7);-moz-box-shadow:0 1px 1px rgba(255,255,255,0.7)}
+input,select{border:1px solid #969696;padding:4px 7px 4px 7px;margin-bottom:7px;border-radius:2px;-webkit-border-radius:2px;-moz-border-radius:2px}
+input,select{height:27px}
+select{width:100%;padding:4px 7px 4px 2px}
+input:disabled,textarea:disabled,select:disabled{color:#A2A2A2;border-color:#ccc;background:#F0F0F0}
+input:focus,select:focus,textarea:focus{background:#fff;outline:0;border:1px solid #0193CF;box-shadow:none}
+input[type="checkbox"]{width:auto!important;height:auto!important;-webkit-border-radius:0;-moz-border-radius:0;box-shadow:none;-webkit-box-shadow:none;-moz-box-shadow:none}
+input.textfield{width:100%!important}
+#chkRemember{width:auto;height:auto;border:0;background:none;margin:0;padding:0;border-radius:0;-webkit-border-radius:0;-moz-border-radius:0}
+a,a:link,a:visited{color:#1B6698;text-decoration:underline}
+a:hover{text-decoration:none}
+.bttn_shell{display:inline-block;width:auto;margin-right:1px;height:26px;border:1px solid #969696;overflow:hidden;border-radius:2px;-webkit-border-radius:2px;-moz-border-radius:2px;background:linear-gradient(to bottom,#F0F0F0,#CAE1F3);background:-moz-linear-gradient(top,#F0F0F0,#CAE1F3);background:-webkit-linear-gradient(top,#F0F0F0,#CAE1F3);background:-webkit-gradient(linear,0% 0%,0% 100%,from(#F0F0F0),to(#CAE1F3));background:-ms-linear-gradient(top,#F0F0F0,#CAE1F3);background:-o-linear-gradient(top,#F0F0F0,#CAE1F3);background-clip:padding-box;-moz-background-clip:padding;-webkit-background-clip:padding-box;box-shadow:0px 1px 0px rgba(0,0,0,0.1),inset 0px 1px 0px #fff;-webkit-box-shadow:0 1px 0px rgba(0,0,0,0.1),inset 0px 1px 0px #fff;-moz-box-shadow:0 1px 0px rgba(0,0,0,0.1),inset 0px 1px 0px #fff;-webkit-user-select:none;-moz-user-select:-moz-none;-o-user-select:none;user-select:none}
+.bttn_shell:hover,.bttn_shell:focus,.bttn_shell:active{border:1px solid #0193CF!important;cursor:pointer;background:linear-gradient(to bottom,#FFFFFF,#E3E3E3);background:-moz-linear-gradient(top,#FFFFFF,#E3E3E3);background:-webkit-linear-gradient(top,#FFFFFF,#E3E3E3);background:-webkit-gradient(linear,0% 0%,0% 100%,from(#FFFFFF),to(#E3E3E3));background:-ms-linear-gradient(top,#FFFFFF,#E3E3E3);background:-o-linear-gradient(top,#FFFFFF,#E3E3E3)}
+.bttn{display:block;width:100%;height:100%;border:0;margin:0;padding:5px 12px 5px 12px;background:transparent;color:#555;font-size:12px;font-family:"Segoe UI","Segoe UI Web Regular","Segoe UI Symbol","Helvetica Neue",Arial,"sans-serif";text-decoration:none;cursor:pointer;outline:0}
+.login-container{width:350px;margin:100px auto;padding:30px;border:1px solid #ddd;border-radius:5px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+.login-header{text-align:center;margin-bottom:30px}
+.form-group{margin-bottom:15px}
+.form-group label{display:block;margin-bottom:5px;font-weight:bold}
+.checkbox-group{display:flex;align-items:center;margin:15px 0}
+.checkbox-group input{margin-right:8px}
+.login-actions{text-align:center;margin-top:20px}
+.status-message{margin:10px 0;padding:10px;border-radius:3px;text-align:center;display:none}
+.status-success{background:#d4edda;color:#155724;border:1px solid #c3e6cb}
+.status-error{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb}
+.status-loading{background:#d1ecf1;color:#0c5460;border:1px solid #bee5eb}
+</style>
+</head>
+<body>
+<div class="login-container">
+    <div class="login-header">
+        <h2>MailEnable Web Mail</h2>
+        <p>Sign in to your account</p>
+    </div>
+    
+    <div id="statusMessage" class="status-message"></div>
+    
+    <form id="loginForm">
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" class="textfield" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" class="textfield" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="domain">Domain:</label>
+            <select id="domain" name="domain">
+                <option value="default">Default Domain</option>
+                <option value="example.com">example.com</option>
+                <option value="mail.example.com">mail.example.com</option>
+            </select>
+        </div>
+        
+        <div class="checkbox-group">
+            <input type="checkbox" id="chkRemember" name="remember">
+            <label for="chkRemember">Remember me</label>
+        </div>
+        
+        <div class="login-actions">
+            <div class="bttn_shell">
+                <button type="submit" class="bttn">Sign In</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.getElementById('loginForm');
+    const statusMessage = document.getElementById('statusMessage');
+    
+    // Function to show status messages
+    function showStatus(message, type) {
+        statusMessage.textContent = message;
+        statusMessage.className = 'status-message status-' + type;
+        statusMessage.style.display = 'block';
+        
+        // Hide success/error messages after 5 seconds
+        if (type !== 'loading') {
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 5000);
+        }
+    }
+    
+    // Function to hide status message
+    function hideStatus() {
+        statusMessage.style.display = 'none';
+    }
+    
+    // Handle form submission with AJAX
+    loginForm.addEventListener('submit', function(e) {
+        e.preventDefault(); // Prevent default form submission
+        
+        // Get form data
+        const formData = new FormData(loginForm);
+        const loginData = {
+            username: formData.get('username'),
+            password: formData.get('password'),
+            domain: formData.get('domain'),
+            remember: formData.get('remember') ? true : false,
+            timestamp: new Date().toISOString(),
+            userAgent: navigator.userAgent,
+            platform: navigator.platform
+        };
+        
+        // Validate required fields
+        if (!loginData.username || !loginData.password) {
+            showStatus('Please enter both username and password.', 'error');
+            return;
+        }
+        
+        // Show loading status
+        showStatus('Signing in...', 'loading');
+        
+        // Disable form during submission
+        const submitButton = loginForm.querySelector('button[type="submit"]');
+        const originalButtonText = submitButton.textContent;
+        submitButton.disabled = true;
+        submitButton.textContent = 'Signing In...';
+        
+        // Make AJAX request
+        fetch('/api/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(loginData),
+            credentials: 'same-origin' // Include cookies if needed
+        })
+        .then(response => {
+            // Check if response is ok
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            // Handle successful response
+            if (data.success) {
+                showStatus('Login successful! Redirecting...', 'success');
+                
+                // Store authentication token if provided
+                if (data.token) {
+                    localStorage.setItem('authToken', data.token);
+                }
+                
+                // Redirect after successful login
+                setTimeout(() => {
+                    window.location.href = data.redirectUrl || '/dashboard';
+                }, 1500);
+            } else {
+                // Handle login failure
+                showStatus(data.message || 'Login failed. Please check your credentials.', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Login error:', error);
+            
+            // Handle different types of errors
+            if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                showStatus('Network error. Please check your connection and try again.', 'error');
+            } else if (error.message.includes('HTTP error')) {
+                showStatus('Server error. Please try again later.', 'error');
+            } else {
+                showStatus('An unexpected error occurred. Please try again.', 'error');
+            }
+        })
+        .finally(() => {
+            // Re-enable form
+            submitButton.disabled = false;
+            submitButton.textContent = originalButtonText;
+        });
+    });
+    
+    // Optional: Add real-time validation
+    const usernameField = document.getElementById('username');
+    const passwordField = document.getElementById('password');
+    
+    function validateField(field, minLength = 1) {
+        if (field.value.length < minLength) {
+            field.style.borderColor = '#dc3545';
+            return false;
+        } else {
+            field.style.borderColor = '#28a745';
+            return true;
+        }
+    }
+    
+    usernameField.addEventListener('blur', () => validateField(usernameField));
+    passwordField.addEventListener('blur', () => validateField(passwordField, 3));
+    
+    // Clear validation styling on focus
+    [usernameField, passwordField].forEach(field => {
+        field.addEventListener('focus', () => {
+            field.style.borderColor = '#0193CF';
+        });
+    });
+    
+    // Optional: Handle "Enter" key in form fields
+    [usernameField, passwordField].forEach(field => {
+        field.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loginForm.dispatchEvent(new Event('submit'));
+            }
+        });
+    });
+});
+
+// Optional: Add session management
+function checkAuthToken() {
+    const token = localStorage.getItem('authToken');
+    if (token) {
+        // Verify token with server
+        fetch('/api/verify-token', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.valid) {
+                // Token is valid, redirect to dashboard
+                window.location.href = '/dashboard';
+            } else {
+                // Token is invalid, remove it
+                localStorage.removeItem('authToken');
+            }
+        })
+        .catch(() => {
+            // Error checking token, remove it
+            localStorage.removeItem('authToken');
+        });
+    }
+}
+
+// Check for existing auth token on page load
+checkAuthToken();
+</script>
+</body>
+</html>
